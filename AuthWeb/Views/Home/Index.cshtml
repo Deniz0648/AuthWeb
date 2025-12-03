@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    @using System.Security.Claims
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="alert alert-info">
+        <strong>Bu metni yalnızca Adminler görebilir.</strong>
+    </div>
+}
+
+@if (User.IsInRole("Editor"))
+{
+    <div class="alert alert-success">
+        <strong>Bu metni yalnızca Düzenleyiciler görebilir.</strong>
+    </div>
+}
+
+@if (User.IsInRole("User"))
+{
+    <div class="alert alert-primary">
+        <strong>Bu metni yalnızca Kullanıcılar görebilir.</strong>
+    </div>
+}

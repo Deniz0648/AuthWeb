@@ -1,0 +1,121 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.h-10 {
+    background: linear-gradient(to right, #8B5CF6 20%, #3B82F6 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Butonun varsayýlan stili */
+.btn-d {
+    background: linear-gradient(to right, #8B5CF6 10%, #3B82F6 90%);
+    color: white;
+    border: none;
+    transition: background 0.3s ease;
+}
+
+    /* Hover durumundaki stil */
+    .btn-d:hover {
+        background: linear-gradient(to right, #8B5CF6 20%, #3B82F6 80%);
+    }
+
+.custom-checkbox .form-check-input:checked {
+    background: linear-gradient(to right, #7C3AED, #2563EB 50%);
+    border-color: #7C3AED;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3 6-6'/%3e%3c/svg%3e");
+}
+
+/* site.css */
+.container {
+    max-width: 1584px; /* 1320px * 1.2 */
+    width: 100%;
+    padding-right: var(--bs-gutter-x,.75rem);
+    padding-left: var(--bs-gutter-x,.75rem);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+@media (min-width: 576px) {
+    .container {
+        max-width: 648px; /* 540px * 1.2 */
+    }
+}
+
+@media (min-width: 768px) {
+    .container {
+        max-width: 864px; /* 720px * 1.2 */
+    }
+}
+
+@media (min-width: 992px) {
+    .container {
+        max-width: 1152px; /* 960px * 1.2 */
+    }
+}
+
+@media (min-width: 1200px) {
+    .container {
+        max-width: 1368px; /* 1140px * 1.2 */
+    }
+}
+
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1584px; /* 1320px * 1.2 */
+    }
+}
+
+html {
+    font-size: 15px; /* Varsayýlan boyut */
+}
+
+/* Küçük ekranlar (Mobil) */
+@media (max-width: 640px) {
+    html {
+        font-size: 13px;
+    }
+}
+
+/* Orta ekranlar (Tablet) */
+@media (min-width: 641px) and (max-width: 1024px) {
+    html {
+        font-size: 14px;
+    }
+}
+
+/* Büyük ekranlar (Laptop ve üzeri) */
+@media (min-width: 1025px) {
+    html {
+        font-size: 15px;
+    }
+}

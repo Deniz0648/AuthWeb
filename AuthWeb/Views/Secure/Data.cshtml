@@ -1,0 +1,18 @@
+﻿@model AuthWeb.Models.SecureModels.SecureData
+
+@{
+    ViewData["Title"] = "Güvenli Veri";
+
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Güvenli Veri</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Kullanıcı Bilgisi</h5>
+            <p class="card-text"><strong>Kullanıcı:</strong> @Model.User</p>
+            <p class="card-text"><strong>Mesaj:</strong> @Model.Message</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,802 @@
+﻿@namespace AuthWeb.Models.AdminModels
+@model AdminViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Listesi";
+}
+<style>
+    /* Aktif sekmenin yazı rengi beyaz ve arka planına degrade uygulanır */
+    .nav-tabs .nav-link.active {
+        color: #fff;
+        background: linear-gradient(to right, #8B5CF6, #3B82F6 60%);
+        border: none; /* Varsayılan kenarlığı kaldırır */
+    }
+
+    /* Hover Effect for Tabs */
+    .nav-tabs .nav-link:hover {
+        color: #fff;
+    }
+
+    /* Tüm sekmelerin arka planına degrade uygulanır */
+    .nav-tabs .nav-link {
+        background-color: rgba(229, 231, 235, 0.1); /* muted renginin %20 opaklığı */
+        color: inherit; /* Varsayılan yazı rengini korur */
+        padding: 10px 20px; /* İç boşluk ayarı */
+        border: none; /* Varsayılan kenarlığı kaldırır */
+        transition: background 0.3s ease; /* Arka plan geçiş efekti */
+    }
+        /* Sekme üzerine gelindiğinde arka planın koyulaşması */
+        .nav-tabs .nav-link:hover {
+            background: linear-gradient(to right, #7C3AED, #2563EB 70%);
+        }
+
+    /* Tab Container Shadow */
+    .tab-content {
+        border-radius: 5px;
+        padding: 20px;
+    }
+
+    /* Upload Box Styles */
+    .container-upload {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .upload-box {
+        border-width: thick;
+        padding: 20px;
+        border: 2px dashed rgb(199, 199, 199);
+        min-height: 120px;
+        width: 99%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Upload Content */
+    .content {
+        padding: 1rem 0rem;
+        text-align: center;
+    }
+
+    /* Upload Icon */
+    .upload-icon {
+        padding-bottom: 1rem;
+    }
+
+        .upload-icon img {
+            width: 10%;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+    /* Upload Text */
+    .text {
+        font-weight: 400;
+        display: inline;
+        color: whitesmoke;
+    }
+
+    /* Upload Button Wrapper */
+    .upload-btn-wrapper {
+        padding-top: 1rem;
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+    }
+
+    /* Upload Button */
+    .btn-updt {
+        border: none;
+        color: white;
+        background-image: linear-gradient( to right top, #3a5bfe, #2c4dff, #1f3dff, #1428fe, #0f00fc );
+        padding: 10px 40px;
+        border-radius: 3px;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    /* Hidden File Input */
+    .upload-btn-wrapper input[type="file"] {
+        font-size: 100px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+    }
+
+    /* Remove dropdown toggle arrow */
+    .btn-link.dropdown-toggle::after {
+        display: none;
+    }
+
+</style>
+
+<div class="container mt-4 border rounded p-3">
+    <h2 class="fw-bold h-10">Yönetici Paneli</h2>
+    <h5 class="pb-5 fw-bold h-10">Yönetici paneli, kullanıcı hesaplarını yönetme, rol atama, şifre sıfırlama ve sistem erişimini kontrol etme işlemleri sağlar.</h5>
+
+    <!-- Tab Menüsü -->
+    <ul class="nav nav-tabs nav-justified border-bottom p-2 pb-3" id="adminTab">
+        <li class="nav-item">
+            <a class="nav-link active fw-bold px-3 py-2" id="Users-tab" data-bs-toggle="tab" href="#Users">Kullanıcılar</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold px-3 py-2" id="rols-tab" data-bs-toggle="tab" href="#rols">Roller</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold px-3 py-2" id="conroller-tab" data-bs-toggle="tab" href="#conroller">Erişim</a>
+        </li>
+    </ul>
+
+
+
+    <!-- Tab İçerikleri -->
+    <div class="tab-content mt-3">
+        <div class="tab-pane fade show active"  id="Users">
+            <div class="container-fluid py-1" style="max-height: 600px ; min-height: 600px ;">
+                <div class="row justify-content-end g-0 mb-3">
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-sm btn-d" data-bs-toggle="modal" data-bs-target="#newUserModal">
+                            <i class=" bi bi-person-add me-1"></i>Yeni Kullanıcı
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive table-striped table-hover display compact" style="width:100%">
+                    <table id="usersTable" class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Kullanıcı Adı</th>
+                                <th>Ad Soyad</th>
+                                <th>E-posta</th>
+                                <th>Sicil No</th>
+                                <th>Numara</th>
+                                <th>Birim</th>
+                                <th>Konum</th>
+                                <th>Ünvan</th>
+                                <th>Roller</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var user in Model.People)
+                                {
+                                    <tr>
+                                        <td>@user.UserName</td>
+                                        <td>@user.FullName</td>
+                                        <td>@user.Email</td>
+                                        <td>@user.EmployeeNumber</td>
+                                        <td>@user.ExtensionNumber</td>
+                                        <td>@user.Unit</td>
+                                        <td>@user.Location</td>
+                                        <td>@user.Title</td>
+                                        <td>
+                                            @if (user.Roles != null && user.Roles.Any())
+                                            {
+                                                foreach (var role in user.Roles)
+                                                {
+                                                    <span class="badge bg-info rounded-pill me-1">@role</span>
+                                                }
+                                            }
+                                        </td>
+
+
+
+                                        <td>
+                                            <div class="dropdown dropup z-3 position-absolute rounded-3">
+                                                <button class="btn btn-sm btn-link dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                                                    <i class="bi bi-three-dots-vertical"></i> <!-- Three dots icon -->
+                                                </button>
+                                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                    <!-- Düzenle Butonu -->
+                                                    <li>
+                                                        <button class="dropdown-item text-warning" type="button" data-bs-toggle="modal"
+                                                                data-bs-target="#editModal"
+                                                                data-bs-username="@user.UserName"
+                                                                data-bs-fullname="@user.FullName"
+                                                                data-bs-employeenumber="@user.EmployeeNumber"
+                                                                data-bs-extensionnumber="@user.ExtensionNumber"
+                                                                data-bs-location="@user.Location"
+                                                                data-bs-unit="@user.Unit"
+                                                                data-bs-title="@user.Title"
+                                                                data-bs-profilepicture="@user.ProfilePictureUrl">
+                                                            <i class="bi bi-credit-card-2-front me-2"></i> Güncelle
+                                                        </button>
+                                                    </li>
+                                                    <!-- Şifre Resele Butonu -->
+                                                    <li>
+                                                        <button class="dropdown-item text-info" type="button" data-bs-toggle="modal" data-bs-target="#resetPasswordModal" data-username="@user.UserName">
+                                                            <i class="bi bi-asterisk me-2"></i> Şifre Resetle
+                                                        </button>
+                                                    </li>
+                                                    <!-- Sil Butonu -->
+                                                    <li>
+                                                        <form method="post" asp-controller="Admin" asp-action="DeleteUser" class="d-inline">
+                                                            <input type="hidden" name="username" value="@user.UserName" />
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit"
+                                                                    class="dropdown-item text-danger"
+                                                                    onclick="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')">
+                                                                <i class="bi bi-trash me-2"></i> Kullanıcıyı Sil!
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="tab-pane fade" id="rols">
+            <div class="row" style="min-height: 600px ;">
+
+                <!-- Roller Kartı -->
+                <div class="col-12 col-md-6 mb-3" style="max-height: 600px ; ">
+                    <div class="card" style="width: 100%;">
+                        <div class="card-body">
+                            <div class="card-title row">
+                                <h4 class="col fw-bold h-10">Roller</h4>
+                                <button type="button" class="btn btn-sm btn-d w-50 bi bi-plus" data-bs-toggle="modal" data-bs-target="#newRoleModal">
+                                    Yeni Rol
+                                </button>
+                            </div>
+
+                            <!-- Rol Ara -->
+                            <div class="input-group flex-nowrap mb-2">
+                                <span class="input-group-text bi bi-search" id="addon-wrapping"></span>
+                                <input type="text" class="form-control" placeholder="search" aria-label="search" aria-describedby="addon-wrapping">
+                            </div>
+
+                            <table class="table card-text display compact">
+                                <thead>
+                                    <tr>
+                                        <th>Rol Adı</th>
+                                        <th>Açıklama</th>
+                                        <th>Kullanıcı</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        foreach (var role in Model.Roles)
+                                        {
+                                            // Kullanıcı sayısını hesaplamak için Model.People üzerinden filtreleme yapılabilir
+                                            var userCount = Model.People.Count(p => p.Roles != null && p.Roles.Contains(role.Name));
+                                            <tr>
+                                                <td>@role.Name</td>
+                                                <td>@role.Description</td>
+                                                <td>@userCount</td>
+                                                <td>
+                                                    @if (role.Name == "Admin")
+                                                    {
+                                                        <span class="text-muted">Silinemez</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <form id="deleteRoleForm" asp-action="DeleteRole" asp-controller="Admin" method="post">
+                                                            <input type="hidden" id="roleName" name="roleName" value="@role.Name" />
+                                                            <button type="submit" class="btn text-danger" form="deleteRoleForm" onclick="return confirm('Bu Rolü silmek istediğinize emin misiniz?')">Sil</button>
+                                                        </form>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Rol Ata Kartı -->
+                <div class="col-12 col-md-6 mb-3" style="max-height: 600px ;">
+                    <div class="card" style="width: 100%;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold h-10">Rol Ata</h5>
+                            <h6 class="mb-2 card-subtitle text-body-secondary">Kullanıcı Seç</h6>
+                            <form asp-controller="Admin" asp-action="AssingRole" method="post">
+                                <div class="mb-2">
+                                    <select id="userSelect" name="UserName" class="form-select" aria-label="Kullanıcı seçimi">
+                                        <option value="" selected>Bir kullanıcı seçin</option>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var user in Model.People)
+                                            {
+                                                <option value="@user.UserName" data-roles="@(user.Roles != null ? string.Join(",", user.Roles) : "")">
+                                                    @user.UserName
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div id="roleContainer" class="border rounded p-2 mb-2" hidden>
+                                    @if (Model != null)
+                                    {
+                                        foreach (var role in Model.Roles)
+                                        {
+                                            <div class="form-check custom-checkbox">
+                                                <input class="form-check-input" type="checkbox" name="Roles" value="@role.Name" id="role_@role.Name">
+                                                <label class="form-check-label" for="role_@role.Name">@role.Name</label>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                                <div>
+                                    <button id="assignRoleBtn" type="submit" class="btn btn-sm btn-d bi bi-person-check w-100" disabled>
+                                        Rolleri Ata
+                                    </button>
+                                </div>
+                            </form>
+
+                            <h6 class="mb-2 mt-4 h-10 card-subtitle text-body-secondary">Mevcut Kullanıcı Rolleri</h6>
+                            <div class="card-body border rounded">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Kullanıcı</th>
+                                            <th>Roller</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var user in Model.People)
+                                            {
+                                                <tr>
+                                                    <td>@user.UserName</td>
+                                                    <td>
+                                                        @if (user.Roles != null && user.Roles.Any())
+                                                        {
+                                                            foreach (var role in user.Roles)
+                                                            {
+                                                                <span class="badge bg-info rounded-pill me-1">@role</span>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+
+
+        <div class="tab-pane fade" id="conroller">
+        </div>
+
+
+
+    </div>
+
+
+
+</div>
+
+
+<!-- New User Modal -->
+<div class="modal fade" id="newUserModal" tabindex="-1" aria-labelledby="newUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="newUserModalLabel">Yeni Kullanıcı Oluştur</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="Register" asp-action="RegisterUser" asp-controller="Admin" method="post" asp-anti-forgery="true">
+                    <div class="row g-3">
+                        <!-- Kullanıcı Adı -->
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="AUserName" name="UserName" asp-for="RegisterModel.UserName" placeholder="" />
+                            <label class="ms-3" for="AUserName">Kullanıcı Adı</label>
+                            <span asp-validation-for="RegisterModel.UserName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- E-posta -->
+                        <div class="col-md-6 form-floating">
+                            <input type="email" class="form-control" id="Email" name="Email" asp-for="RegisterModel.Email" placeholder="" />
+                            <label class="ms-3" for="Email">E-Mail</label>
+                            <span asp-validation-for="RegisterModel.Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Şifre -->
+                        <div class="col-md-6 form-floating">
+                            <input type="password" class="form-control" id="Password" name="Password" asp-for="RegisterModel.Password" placeholder="" minlength="6" required />
+                            <label class="ms-3" for="Password">Şifre</label>
+                            <span asp-validation-for="RegisterModel.Password" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Şifre Tekrar -->
+                        <div class="col-md-6 form-floating">
+                            <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" asp-for="RegisterModel.ConfirmPassword" placeholder="" minlength="6" required />
+                            <label class="ms-3" for="ConfirmPassword">Şifreyi Doğrula</label>
+                            <span asp-validation-for="RegisterModel.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                <button type="submit" class="btn btn-d" form="Register">Oluştur</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="editModalLabel">Kullanıcıyı düzenle</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="userEditForm" method="post" asp-controller="admin" asp-action="UpdateUserProfile" enctype="multipart/form-data">
+                    <input type="hidden" id="UserName" name="UserName">
+                    <!-- Yeni Drag and Drop Dosya Yükleme Alanı -->
+                    <div class="container-upload mb-3">
+                        <div class="upload-box" id="dropZone">
+                            <div class="content">
+                                <h1 class="upload-icon bi bi-upload">
+                                    @*  <img src="https://res.cloudinary.com/www-santhoshthomas-xyz/image/upload/v1620293451/RapTor/folder_1_ipacc2.png" alt=""> *@
+                                </h1>
+                                <h5 class="text h-10">Dosyalarınızı Buraya Sürükleyin ve Bırakın</h5>
+                                <p class="h-10">ya da</p>
+                                <div class="upload-btn-wrapper">
+                                    <button type="button" class="btn btn-d">Upload</button>
+                                    <input type="file" id="ProfilePicture" name="ProfilePicture" />
+                                </div>
+                                <p id="fileName"></p> <!-- Seçilen dosya adını göstermek için -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mevcut Resmi Göster -->
+                    <p id="currentImageContainer" style="display:none;" class="text-center">
+                        <img id="currentProfileImage" src="" alt="Mevcut Profil Resmi" class="img-fluid align-self-center" width="150" />
+                    </p>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="FullName" name="FullName" value="" placeholder="" />
+                            <label class="ms-3" for="FullName">Adınız</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="EmployeeNumber" name="EmployeeNumber" value="" placeholder="" />
+                            <label class="ms-3" for="EmployeeNumber">Çalışan Numarası</label>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="ExtensionNumber" name="ExtensionNumber" value="" placeholder="" />
+                            <label class="ms-3" for="ExtensionNumber">İç Hat</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Location" name="Location" value="" placeholder="" />
+                            <label class="ms-3" for="Location">Konum</label>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Unit" name="Unit" value="" placeholder="" />
+                            <label class="ms-3" for="Unit">Birim</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Title" name="Title" value="" placeholder="" />
+                            <label class="ms-3" for="Title">Ünvan</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                <button type="submit" class="btn btn-primary btn-d" form="userEditForm">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="resetPasswordModalLabel">Kullanıcı Şifresini Resetle</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="resetPasswordForm" asp-action="ResetUserPassword" asp-controller="Admin" method="post">
+                    <input type="hidden" name="username" id="resetUsername" />
+                    <div class="row g-3">
+                        <div class="col-12 form-floating mb-3">
+                            <input type="password" class="form-control" id="floatingnewPassword" name="NewPassword" placeholder="" required minlength="6" />
+                            <label class="ms-2" for="floatingnewPassword">Yeni Şifre</label>
+                            <div class="invalid-feedback">En az 6 karakter olmalıdır</div>
+                        </div>
+                        <div class="col-12 form-floating">
+                            <input type="password" class="form-control" id="floatingPassword" name="ConfirmPassword" placeholder="">
+                            <label for="floatingPassword">Şifreyi Doğrula</label>
+                            <div class="invalid-feedback">Şifreler eşleşmiyor</div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kapat</button>
+                <button type="submit" class="btn btn-d" form="resetPasswordForm">Parolayı Sıfırla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- New Role Modal -->
+<div class="modal fade" id="newRoleModal" tabindex="-1" aria-labelledby="newRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="newRoleModalLabel">Yeni Rol Oluştur</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Formu içeren modal -->
+                <form id="CreateRole" asp-action="CreateRole" asp-controller="Admin" method="post" asp-anti-forgery="true">
+                    <div class="row g-3">
+                        <!-- Rol Adı -->
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="RoleName" name="RoleName" placeholder="" required />
+                            <label class="ms-3" for="RoleName">Rol Adı</label>
+                        </div>
+
+                        <!-- Rol Açıklaması -->
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Description" name="Description" placeholder="" required />
+                            <label class="ms-3" for="Description">Rol Açıklaması</label>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                <button type="submit" class="btn btn-d" form="CreateRole">Oluştur</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        // $(document).ready(function () {
+        //     if ($.fn.DataTable) {
+        //         $('#usersTable').DataTable({
+        //             "responsive": true,
+        //             "autoWidth": false,
+        //             "language": {
+        //                 "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Turkish.json"
+        //             }
+        //         });
+        //     } else {
+        //         console.error("DataTables kütüphanesi yüklenemedi!");
+        //     }
+        // });
+
+                $(document).ready(function() {
+            $('.form-control').on('invalid', function(e) {
+                e.preventDefault();
+                var errorMessage = $(this).siblings('.text-danger').text();
+                var tooltip = new bootstrap.Tooltip(this, {
+                    title: errorMessage,
+                    trigger: 'manual',
+                    placement: 'right'
+                });
+                tooltip.show();
+            });
+
+            $('.form-control').on('input', function() {
+                var tooltip = bootstrap.Tooltip.getInstance(this);
+                if (tooltip) {
+                    tooltip.dispose();
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const resetPasswordModal = document.getElementById('resetPasswordModal');
+            resetPasswordModal.addEventListener('show.bs.modal', function (event) {
+                // Button that triggered the modal
+                const button = event.relatedTarget;
+                // Extract username from data attribute
+                const username = button.getAttribute('data-username');
+                // Update the modal's hidden input
+                const usernameInput = resetPasswordModal.querySelector('#resetUsername');
+                usernameInput.value = username;
+            });
+        });
+
+
+                            document.addEventListener("DOMContentLoaded", function () {
+                    let dropZone = document.getElementById("dropZone");
+                    let fileInput = document.getElementById("ProfilePicture");
+                    let fileNameDisplay = document.getElementById("fileName");
+
+                    // Sürükleme başladığında sınıf ekleyerek görsel efekt verir
+                    dropZone.addEventListener("dragover", function (event) {
+                        event.preventDefault();
+                        dropZone.style.border = "2px solid #007bff"; // Mavi border
+                dropZone.style.boxShadow = "0px 0px 15px rgba(0, 123, 255, 0.6)"; // Hafif mavi glow efekti
+                    });
+
+                    // Sürükleme alanından çıkınca border eski haline döner
+                    dropZone.addEventListener("dragleave", function () {
+                        dropZone.style.border = "2px dashed rgb(199, 199, 199)";
+                    });
+
+                    // Dosya bırakıldığında
+                    dropZone.addEventListener("drop", function (event) {
+                        event.preventDefault();
+                        dropZone.style.border = "2px dashed rgb(199, 199, 199)";
+
+                        let files = event.dataTransfer.files;
+                        if (files.length > 0) {
+                            fileInput.files = files; // Dosyayı input'a aktarıyoruz
+                            fileNameDisplay.textContent = "Seçilen Dosya: " + files[0].name; // Dosya adını göster
+                        }
+                    });
+
+                    // Buton ile dosya seçildiğinde dosya adını göster
+                    fileInput.addEventListener("change", function () {
+                        if (fileInput.files.length > 0) {
+                            fileNameDisplay.textContent = "Seçilen Dosya: " + fileInput.files[0].name;
+                        }
+                    });
+                });
+
+                        document.getElementById('editModal').addEventListener('show.bs.modal', function(event) {
+                    var button = event.relatedTarget; // Tetikleyici buton
+                    var modal = this;
+
+                    // Data attribute'lardan verileri al
+                    var userName = button.getAttribute('data-bs-username');
+                    var fullName = button.getAttribute('data-bs-fullname');
+                    var employeeNumber = button.getAttribute('data-bs-employeenumber');
+                    var extensionNumber = button.getAttribute('data-bs-extensionnumber');
+                    var location = button.getAttribute('data-bs-location');
+                    var unit = button.getAttribute('data-bs-unit');
+                    var title = button.getAttribute('data-bs-title');
+                    var profilePicture = button.getAttribute('data-bs-profilepicture');
+
+                    // Input alanlarını doldur
+                    modal.querySelector('#UserName').value = userName;
+                    modal.querySelector('#FullName').value = fullName;
+                    modal.querySelector('#EmployeeNumber').value = employeeNumber;
+                    modal.querySelector('#ExtensionNumber').value = extensionNumber;
+                    modal.querySelector('#Location').value = location;
+                    modal.querySelector('#Unit').value = unit;
+                    modal.querySelector('#Title').value = title;
+
+                    // Profil resmini güncelle
+                    var imgContainer = modal.querySelector('#currentImageContainer');
+                    var imgElement = modal.querySelector('#currentProfileImage');
+                    if(profilePicture) {
+                        imgElement.src = profilePicture;
+                        imgContainer.style.display = 'block';
+                    } else {
+                        imgContainer.style.display = 'none';
+                    }
+                });
+
+
+
+
+
+
+
+        // Arama işlevi
+        document.querySelector('input[placeholder="search"]').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            document.querySelectorAll('tbody tr').forEach(row => {
+                const roleName = row.querySelector('td:first-child').textContent.toLowerCase();
+                row.style.display = roleName.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+
+        // Gerekli DOM elemanlarını seç
+        const userSelect = document.getElementById('userSelect');
+        const roleContainer = document.getElementById('roleContainer');
+        const assignRoleBtn = document.getElementById('assignRoleBtn');
+        const roleCheckboxes = document.querySelectorAll('#roleContainer input[type="checkbox"]');
+
+        // Kullanıcı seçimi değiştiğinde
+        userSelect.addEventListener('change', function() {
+          // Tüm checkbox'ları resetle
+          roleCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+          });
+
+          if (this.value) {
+            // Rol konteynerini görünür yap
+            roleContainer.hidden = false;
+
+            // Seçilen option elementini al ve data-roles değerini oku
+            const selectedOption = this.options[this.selectedIndex];
+            const rolesData = selectedOption.getAttribute('data-roles');
+            if (rolesData) {
+              const userRoles = rolesData.split(',').map(role => role.trim());
+              // Checkbox'ları, kullanıcının rollerine göre işaretle
+              roleCheckboxes.forEach(checkbox => {
+                if (userRoles.includes(checkbox.value)) {
+                  checkbox.checked = true;
+                }
+              });
+            }
+            // Kullanıcı seçildiyse butonu aktif yap
+            assignRoleBtn.disabled = false;
+          } else {
+            roleContainer.hidden = true;
+            assignRoleBtn.disabled = true;
+          }
+        });
+
+        // Her checkbox'ın değişiminde, artık butonun durumunu kontrol etmiyoruz
+        roleCheckboxes.forEach(checkbox => {
+          checkbox.addEventListener('change', function() {
+            // Eğer isterseniz ek kontroller ekleyebilirsiniz,
+            // ancak şu an buton her durumda aktif kalıyor
+            assignRoleBtn.disabled = false;
+          });
+        });
+
+        // Butona tıklandığında (örneğin, rolleri atamak için)
+        assignRoleBtn.addEventListener('click', function() {
+          const selectedUser = userSelect.value;
+          const selectedRoles = Array.from(roleCheckboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+          console.log('Kullanıcı:', selectedUser);
+          console.log('Seçilen Roller:', selectedRoles);
+          // Burada, form submit edilebilir veya AJAX ile sunucuya gönderilebilir.
+        });
+
+    </script>
+}
+
+
+
+
+
+

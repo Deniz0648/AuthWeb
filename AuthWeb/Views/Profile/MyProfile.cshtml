@@ -1,0 +1,429 @@
+﻿@namespace AuthWeb.Models.ProfileModels
+@model ProfileViewModel
+
+@using System.Security.Claims
+
+
+@section Scripts
+{
+    <script>
+            document.addEventListener("DOMContentLoaded", function () {
+            let dropZone = document.getElementById("dropZone");
+            let fileInput = document.getElementById("ProfilePicture");
+            let fileNameDisplay = document.getElementById("fileName");
+
+            // Sürükleme başladığında sınıf ekleyerek görsel efekt verir
+            dropZone.addEventListener("dragover", function (event) {
+                event.preventDefault();
+                dropZone.style.border = "2px solid #007bff"; // Mavi border
+        dropZone.style.boxShadow = "0px 0px 15px rgba(0, 123, 255, 0.6)"; // Hafif mavi glow efekti
+            });
+
+            // Sürükleme alanından çıkınca border eski haline döner
+            dropZone.addEventListener("dragleave", function () {
+                dropZone.style.border = "2px dashed rgb(199, 199, 199)";
+            });
+
+            // Dosya bırakıldığında
+            dropZone.addEventListener("drop", function (event) {
+                event.preventDefault();
+                dropZone.style.border = "2px dashed rgb(199, 199, 199)";
+
+                let files = event.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files; // Dosyayı input'a aktarıyoruz
+                    fileNameDisplay.textContent = "Seçilen Dosya: " + files[0].name; // Dosya adını göster
+                }
+            });
+
+            // Buton ile dosya seçildiğinde dosya adını göster
+            fileInput.addEventListener("change", function () {
+                if (fileInput.files.length > 0) {
+                    fileNameDisplay.textContent = "Seçilen Dosya: " + fileInput.files[0].name;
+                }
+            });
+        });
+    </script>
+}
+
+
+<div class="container mt-4 border rounded p-3">
+    <h2 class="h-10">Profilim</h2>
+    <h5 class="pb-5 h-10">Profilinizi görüntüleyin, düzenleyin veya şifrenizi değiştirin</h5>
+
+    <!-- Tab Menüsü -->
+    <ul class="nav nav-tabs nav-justified border-bottom p-2 pb-3" id="profileTab">
+        <li class="nav-item">
+            <a class="nav-link active fw-bold border-bottom-4 px-3 py-2" id="profil-tab" data-bs-toggle="tab" href="#profil">Profil</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold px-3 py-2" id="update-tab" data-bs-toggle="tab" href="#update">Düzenle</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold px-3 py-2" id="changePassword-tab" data-bs-toggle="tab" href="#changePassword">Şifre Değiştir</a>
+        </li>
+    </ul>
+
+    <!-- Custom CSS -->
+    <style>
+        /* Aktif sekmenin yazı rengi beyaz ve arka planına degrade uygulanır */
+        .nav-tabs .nav-link.active {
+            color: #fff;
+            background: linear-gradient(to right, #8B5CF6, #3B82F6 80%);
+            border: none; /* Varsayılan kenarlığı kaldırır */
+        }
+
+        /* Hover Effect for Tabs */
+        .nav-tabs .nav-link:hover {
+            color: #fff;
+        }
+
+        /* Tüm sekmelerin arka planına degrade uygulanır */
+        .nav-tabs .nav-link {
+            background-color: rgba(229, 231, 235, 0.1); /* muted renginin %20 opaklığı */
+            color: inherit; /* Varsayılan yazı rengini korur */
+            padding: 10px 20px; /* İç boşluk ayarı */
+            border: none; /* Varsayılan kenarlığı kaldırır */
+            transition: background 0.3s ease; /* Arka plan geçiş efekti */
+        }
+            /* Sekme üzerine gelindiğinde arka planın koyulaşması */
+            .nav-tabs .nav-link:hover {
+                background: linear-gradient(to right, #7C3AED, #2563EB 80%);
+            }
+
+        /* Tab Container Shadow */
+        .tab-content {
+            border-radius: 5px;
+            padding: 20px;
+        }
+
+        /* Profile Section Background */
+        .profile-details {
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Add padding and spacing for mobile */
+        @@media (max-width: 767px) {
+            .nav-tabs .nav-link {
+                padding: 10px 15px;
+            }
+
+            .profile-details {
+                padding: 15px;
+            }
+
+            .row {
+                margin-bottom: 10px;
+            }
+        }
+
+        /* Upload Box Styles */
+        .container-upload {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-box {
+            border-width: thick;
+            padding: 20px;
+            border: 2px dashed rgb(199, 199, 199);
+            min-height: 120px;
+            width: 99%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Upload Content */
+        .content {
+            padding: 1rem 0rem;
+            text-align: center;
+        }
+
+        /* Upload Icon */
+        .upload-icon {
+            padding-bottom: 1rem;
+        }
+
+            .upload-icon img {
+                width: 10%;
+                display: block;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+        /* Upload Text */
+        .text {
+            font-weight: 400;
+            display: inline;
+            color: whitesmoke;
+        }
+
+        /* Upload Button Wrapper */
+        .upload-btn-wrapper {
+            padding-top: 1rem;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        /* Upload Button */
+        .btn-updt {
+            border: none;
+            color: white;
+            background-image: linear-gradient( to right top, #3a5bfe, #2c4dff, #1f3dff, #1428fe, #0f00fc );
+            padding: 10px 40px;
+            border-radius: 3px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Hidden File Input */
+        .upload-btn-wrapper input[type="file"] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+        }
+
+    </style>
+
+    <!-- Tab İçerikleri -->
+    <div class="tab-content mt-3">
+
+        <div class="tab-pane fade show active" id="profil">
+            <!-- Profil Başlık ve Resim -->
+            <div class="row pb-3 align-items-center">
+                <div class="col-12 col-md-3 d-flex justify-content-center mb-3 mb-md-0">
+                    <img src="@Model.MyProfile.ProfilePictureUrl" class="rounded-circle img-fluid border shadow-sm"
+                         style="width: 150px; height: 150px; object-fit: cover;" alt="Profil Resmi">
+                </div>
+                <div class="col-12 col-md text-center text-md-start">
+                    <h4 class="fw-bold"><strong>@Model.MyProfile.FullName</strong></h4>
+                    <h5 class="text-muted bi bi-at">@Model.MyProfile.UserName</h5>
+                    <h6 class="text-secondary">@Model.MyProfile.Title</h6>
+                </div>
+            </div>
+
+            <!-- Profil Detayları (Bootstrap Border & Shadow) -->
+            <div class="profile-details border rounded p-3 shadow-sm">
+                <div class="row mb-3 g-3">
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Kullanıcı Adı:</h6>
+                        <h5><i class="bi bi-person-circle"></i> @Model.MyProfile.UserName</h5>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Ad Soyad:</h6>
+                        <h5><i class="bi bi-person"></i> @Model.MyProfile.FullName</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3 g-3">
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Çalışan Numarası:</h6>
+                        <h5><i class="bi bi-file-earmark-person"></i> @Model.MyProfile.EmployeeNumber</h5>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Birim:</h6>
+                        <h5><i class="bi bi-building"></i> @Model.MyProfile.Unit</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3 g-3">
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Ünvan:</h6>
+                        <h5><i class="bi bi-person-badge"></i> @Model.MyProfile.Title</h5>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Telefon:</h6>
+                        <h5><i class="bi bi-telephone"></i> @Model.MyProfile.ExtensionNumber</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3 g-3">
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">E-posta:</h6>
+                        <h5><i class="bi bi-envelope"></i> @Model.MyProfile.Email</h5>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-start">Konum:</h6>
+                        <h5><i class="bi bi-geo-alt"></i> @Model.MyProfile.Location</h5>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="mt-3">Roller</h6>
+            <div>
+                @foreach (var claim in User.Claims.Where(c => c.Type == ClaimTypes.Role))
+                {
+                    <span class="badge bg-primary me-1">#@claim.Value</span>
+                }
+            </div>
+
+
+        </div>
+
+        <!-- Profili Düzenle -->
+        <div class="tab-pane fade" id="update">
+            <div class="container mt-4">
+                <h4>Profili Düzenle</h4>
+                <form method="post" asp-controller="Profile" asp-action="UpdateMyProfile" enctype="multipart/form-data">
+
+                    <!-- Yeni Drag and Drop Dosya Yükleme Alanı -->
+                    <div class="container-upload mb-3">
+                        <div class="upload-box" id="dropZone">
+                            <div class="content">
+                                <h1 class="upload-icon bi bi-upload">
+                                   @*  <img src="https://res.cloudinary.com/www-santhoshthomas-xyz/image/upload/v1620293451/RapTor/folder_1_ipacc2.png" alt=""> *@
+                                </h1>
+                                <h5 class="text h-10">Dosyalarınızı Buraya Sürükleyin ve Bırakın</h5>
+                                <p class="h-10">ya da</p>
+                                <div class="upload-btn-wrapper">
+                                    <button type="button" class="btn btn-d">Upload</button>
+                                    <input type="file" id="ProfilePicture" name="ProfilePicture" />
+                                </div>
+                                <p id="fileName"></p> <!-- Seçilen dosya adını göstermek için -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mevcut Resmi Göster -->
+                    @if (@Model.MyProfile.ProfilePictureUrl != null)
+                    {
+                        <p class="text-center"><img src="@Model.MyProfile.ProfilePictureUrl" alt="Mevcut Profil Resmi" class="img-fluid" width="150" /></p>
+                    }
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="FullName" name="FullName" value="@Model.UpdateProfile.FullName" placeholder="" />
+                            <label class="ms-3" for="FullName">Adınız</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="EmployeeNumber" name="EmployeeNumber" value="@Model.UpdateProfile.EmployeeNumber" placeholder="" />
+                            <label class="ms-3" for="EmployeeNumber">Çalışan Numarası</label>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="ExtensionNumber" name="ExtensionNumber" value="@Model.UpdateProfile.ExtensionNumber" placeholder="" />
+                            <label class="ms-3" for="ExtensionNumber">İç Hat</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Location" name="Location" value="@Model.UpdateProfile.Location" placeholder="" />
+                            <label class="ms-3" for="Location">Konum</label>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Unit" name="Unit" value="@Model.UpdateProfile.Unit" placeholder="" />
+                            <label class="ms-3" for="Unit">Birim</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Title" name="Title" value="@Model.UpdateProfile.Title" placeholder="" />
+                            <label class="ms-3" for="Title">Ünvan</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-d">Güncelle</button>
+                    </div>
+                </form>
+
+
+
+                @*                 <form method="post" asp-controller="Profile" asp-action="UpdateMyProfile" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="FullName" name="FullName" value="@Model.UpdateProfile.FullName" placeholder="" />
+                            <label class="ms-3" for="FullName">Adınız</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="EmployeeNumber" name="EmployeeNumber" value="@Model.UpdateProfile.EmployeeNumber" placeholder="" />
+                            <label class="ms-3" for="EmployeeNumber">Çalışan Numarası</label>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="ExtensionNumber" name="ExtensionNumber" value="@Model.UpdateProfile.ExtensionNumber" placeholder="" />
+                            <label class ="ms-3" for="ExtensionNumber">İç Hat</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Location" name="Location" value="@Model.UpdateProfile.Location" placeholder="" />
+                            <label class ="ms-3" for="Location">Konum</label>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Unit" name="Unit" value="@Model.UpdateProfile.Unit" placeholder="" />
+                            <label class ="ms-3" for="Unit">Birim</label>
+                        </div>
+
+                        <div class="col-md-6 form-floating">
+                            <input type="text" class="form-control" id="Title" name="Title" value="@Model.UpdateProfile.Title" placeholder="" />
+                            <label class ="ms-3" for="Title">Ünvan</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ProfilePicture" class="form-label">Profil Resmi</label>
+                        <input type="file" class="form-control" id="ProfilePicture" name="ProfilePicture" />
+                        @if (Model.UpdateProfile.ProfilePicture != null)
+                        {
+                            <p>Mevcut Resim: <img src="@Model.UpdateProfile.ProfilePicture" alt="Mevcut Profil Resmi" class="img-fluid" width="150" /></p>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-primary">Güncelle</button>
+                    </div>
+                </form> *@
+
+            </div>
+        </div>
+
+        <!-- Şifre Değiştir -->
+        <div class="tab-pane fade" id="changePassword">
+            <div class="container mt-4">
+                <h4>Şifre Değiştir</h4>
+
+                <form id="changePasswordForm" method="post" asp-controller="Profile" asp-action="ChangePassword">
+                    <div class="mb-3 form-floating">
+                        <input type="password" class="form-control" id="CurrentPassword" name="CurrentPassword" placeholder="" required />
+                        <label for="CurrentPassword">Mevcut Şifre</label>
+                    </div>
+
+                    <div class="mb-3 form-floating">
+                        <input type="password" class="form-control" id="NewPassword" name="NewPassword" placeholder="" required />
+                        <label for="NewPassword">Yeni Şifre</label>
+                    </div>
+
+                    <div class="mb-3 form-floating">
+                        <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" placeholder="" required />
+                        <label for="ConfirmPassword">Yeni Şifreyi Onayla</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-d mt-3">Şifreyi Değiştir</button>
+                </form>
+
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+

@@ -1,0 +1,63 @@
+﻿<function_calls>
+    <invoke name="artifacts">
+        <parameter name="id" hidden>optimized-toast-partial</parameter>
+        <parameter name="type" hidden>application/vnd.ant.code</parameter>
+        <parameter name="title" hidden>Otomatik Kapanan Toast Mesajları</parameter>
+        <parameter name="command" hidden >create</parameter>
+        <parameter name="content">
+            @using Newtonsoft.Json;
+            @using AuthWeb.Services
+            @{
+                var messages = TempData.GetToastMessages();
+            }
+            @if (messages != null && messages.Any())
+            {
+                <div class="toast-container position-fixed end-0 p-3 gap-2" style="top: 80px;">
+                    @foreach (var message in messages)
+                    {
+                        string bgClass = message.Type switch
+                        {
+                            "Başarılı" => "bg-success",
+                            "Hata" => "bg-danger",
+                            "Uyarı" => "bg-warning",
+                            "Bilgi" => "bg-info",
+                            _ => "bg-info"
+                        };
+                        <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                            <div class="toast-header @bgClass text-white">
+                                <strong class="me-auto">@(message.Type.ToUpper())</strong>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                            </div>
+                            <div class="toast-body">
+                                @message.Text
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        var toastElList = document.querySelectorAll('.toast');
+                        var delay = 1000; // 3 saniye
+
+                        toastElList.forEach(function (toastEl, index) {
+                            setTimeout(function () {
+                                var toast = new bootstrap.Toast(toastEl, {
+                                    animation: true,
+                                    autohide: true,
+                                    delay: 4000 // Toast'un ekranda kalma süresi
+                                });
+                                toast.show();
+                            }, index * delay);
+                        });
+                    });
+                </script>
+
+
+                // Mesajları temizleme
+                TempData.ClearToastMessages();
+
+            }
+        </parameter>
+        <parameter name="language" hidden>html</parameter>
+    </invoke>
